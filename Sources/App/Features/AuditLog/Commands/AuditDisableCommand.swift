@@ -8,7 +8,6 @@ enum AuditDisableCommand {
             throw UserError("Not set up.")
         }
         try await config.delete(on: ctx.db)
-        await ConfigCache.shared.set(guildId: guildId, nil)
         try await ctx.reply("Disabled.")
     }
 }

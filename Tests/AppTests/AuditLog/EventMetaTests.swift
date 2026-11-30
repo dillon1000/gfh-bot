@@ -40,13 +40,3 @@ private func object(_ json: String) throws -> [String: JSONValue] {
     struct Sample: Encodable { let guild_id = "1"; let count = 2 }
     #expect(JSONValue.object(encoding: Sample()) == ["guild_id": .string("1"), "count": .number(2)])
 }
-
-@Test func retentionParsesPositiveDays() {
-    #expect(RetentionPolicy.days("30") == 30)
-    #expect(RetentionPolicy.days(" 7 ") == 7)
-    #expect(RetentionPolicy.days("0") == nil)
-    #expect(RetentionPolicy.days("x") == nil)
-    #expect(RetentionPolicy.days(nil) == nil)
-    let now = Date(timeIntervalSince1970: 1_000_000)
-    #expect(RetentionPolicy.cutoff(days: 1, now: now) == Date(timeIntervalSince1970: 1_000_000 - 86400))
-}

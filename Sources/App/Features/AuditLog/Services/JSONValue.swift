@@ -30,6 +30,7 @@ enum JSONValue: Codable, Sendable, Equatable {
         switch self {
         case .null: try container.encodeNil()
         case let .bool(value): try container.encode(value)
+        case let .number(value) where value.rounded() == value && abs(value) < 9e15: try container.encode(Int64(value))
         case let .number(value): try container.encode(value)
         case let .string(value): try container.encode(value)
         case let .array(value): try container.encode(value)

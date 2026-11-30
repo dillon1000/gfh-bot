@@ -1,45 +1,39 @@
 import DiscordBM
 import Foundation
 
-struct AuditPipeline: Sendable {
+actor AuditPipeline {
     let bot: Bot
+    private var botId: String?
 
-    func handle(_ event: Gateway.Event) async throws {
+    init(bot: Bot) {
+        self.bot = bot
+    }
+
+    func handle(_ event: Gateway.Event, receivedAt: Date) async {
         let name = event.auditName
-        var payload = event.auditPayload.map(JSONValue.object(encoding:)) ?? [:]
-        payload.removeValue(forKey: "token")
+        let payload = AuditPayload.clean(event.auditPayload.map(JSONValue.object(encoding:)) ?? [:])
         let meta = EventMeta(name: name, payload: payload)
-        await EventRecorder.shared.record(AuditEvent(name: name, meta: meta, payload: payload, receivedAt: Date()), db: bot.db, logger: bot.logger)
+        await EventRecorder.shared.record(AuditRow(name: name, meta: meta, payload: payload, receivedAt: receivedAt), db: bot.db, logger: bot.logger)
+        if case let .ready(ready) = event.data { botId = ready.user.id.rawValue }
+        guard meta.guildId != nil || meta.channelId == nil else { return }
 
-        if case let .ready(ready) = event.data { await BotIdentity.shared.set(ready.user.id.rawValue) }
-        guard let guildId = meta.guildId,
-              let channels = try await ConfigCache.shared.channels(guildId: guildId, db: bot.db)
-        else { return }
-        let formatter = AuditFormatter(bot: bot, guildId: guildId)
-
-        switch event.data {
-        case let .messageCreate(message) where !channels.all.contains(message.channel_id.rawValue):
-            await formatter.remember(message)
+        let configs: [AuditLogConfig]
+        do {
+            configs = try await AuditConfigs.targets(guildId: meta.guildId, on: bot.db)
+        } catch {
+            bot.logger.report(error: error)
             return
-        case let .guildCreate(guild):
-            await formatter.seed(guild)
-            return
-        default:
-            break
         }
+        let targets = configs.filter {
+            !AuditSelfFilter.skip(payload: payload, channelId: meta.channelId, botId: botId, logChannels: $0.channels.all)
+        }
+        guard !targets.isEmpty else { return }
 
-        let route = EventRoute(name: name)
-        guard route != .skip else { return }
-        let botId = await BotIdentity.shared.id
-        guard !SelfFilter.shouldSkip(channelId: meta.channelId, userId: meta.userId, logChannels: channels.all, botId: botId),
-              botId == nil || meta.userId != botId,
-              let output = await formatter.output(event)
-        else { return }
-
-        let target = route == .main ? channels.main : channels.noisy
-        switch output {
-        case let .card(card): await LogOutbox.shared.post(card, to: target, bot: bot)
-        case let .line(line): await LogOutbox.shared.post(line, to: target, bot: bot)
+        let bucket = AuditBucket(name: name)
+        let post = AuditEventView.post(title: AuditEventTitle.make(name), bucket: bucket, json: AuditJSON.pretty(payload), occurred: receivedAt)
+        for config in targets {
+            let channel = bucket == .main ? config.mainChannelId : config.noisyChannelId
+            await AuditSenders.shared.sender(for: channel, bot: bot).enqueue(post)
         }
     }
 }

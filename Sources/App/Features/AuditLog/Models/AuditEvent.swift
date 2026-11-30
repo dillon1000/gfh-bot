@@ -13,14 +13,4 @@ final class AuditEvent: Model, @unchecked Sendable {
     @Field(key: "received_at") var receivedAt: Date
 
     init() {}
-
-    init(name: String, meta: EventMeta, payload: [String: JSONValue], receivedAt: Date) {
-        id = UUID()
-        self.name = name
-        guildId = meta.guildId
-        channelId = meta.channelId
-        userId = meta.userId
-        self.payload = payload
-        self.receivedAt = receivedAt
-    }
 }

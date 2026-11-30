@@ -10,6 +10,7 @@ protocol Feature: Sendable {
     func component(_ ctx: InteractionContext, _ id: CustomID, _ data: Interaction.MessageComponent) async throws
     func modal(_ ctx: InteractionContext, _ id: CustomID, _ data: Interaction.ModalSubmit) async throws
     func event(_ event: Gateway.Event, _ bot: Bot) async throws
+    func observe(_ event: Gateway.Event, _ bot: Bot)
     func tick(_ bot: Bot) async throws
 }
 
@@ -21,5 +22,6 @@ extension Feature {
     func component(_ ctx: InteractionContext, _ id: CustomID, _ data: Interaction.MessageComponent) async throws {}
     func modal(_ ctx: InteractionContext, _ id: CustomID, _ data: Interaction.ModalSubmit) async throws {}
     func event(_ event: Gateway.Event, _ bot: Bot) async throws {}
+    func observe(_ event: Gateway.Event, _ bot: Bot) {}
     func tick(_ bot: Bot) async throws {}
 }

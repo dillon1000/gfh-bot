@@ -40,6 +40,7 @@ extension Bot: LifecycleHandler {
         Task { await gateway.connect() }
         Task {
             for await event in await gateway.events {
+                for feature in features { feature.observe(event, self) }
                 Task { await router.route(event) }
             }
         }

@@ -19,7 +19,6 @@ enum AuditSetupCommand {
         config.mainChannelId = main
         config.noisyChannelId = noisy
         try await config.save(on: ctx.db)
-        await ConfigCache.shared.set(guildId: guildId, config.channels)
         try await ctx.reply("Saved.")
     }
 }
