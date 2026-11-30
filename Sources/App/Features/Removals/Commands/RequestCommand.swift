@@ -13,7 +13,7 @@ enum RequestCommand {
         let name = member.nick ?? user?.global_name ?? user?.username ?? "member"
         let request = try await service.request(
             settings: settings, targetId: targetId, targetName: name,
-            requesterId: ctx.userId.rawValue, voteChannelId: data.requireString("vote_channel")
+            requesterId: ctx.userId.rawValue, voteChannelId: data.string("vote_channel") ?? ctx.channelId().rawValue
         )
         var children: [UIComponent] = [UI.text("Requested.")]
         if let messageId = request.announceMessageId {

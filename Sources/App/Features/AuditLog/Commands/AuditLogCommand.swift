@@ -9,8 +9,8 @@ enum AuditLogCommand {
             description: "Server audit log",
             options: [
                 .init(type: .subCommand, name: "setup", description: "Set log channels", options: [
-                    .init(type: .channel, name: "main", description: "Main log", required: true, channel_types: channelKinds),
-                    .init(type: .channel, name: "noisy", description: "Noisy events", required: true, channel_types: channelKinds),
+                    .init(type: .channel, name: "main", description: "Main log", channel_types: channelKinds),
+                    .init(type: .channel, name: "noisy", description: "Noisy events", channel_types: channelKinds),
                 ]),
                 .init(type: .subCommand, name: "disable", description: "Stop logging"),
             ],

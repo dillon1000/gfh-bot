@@ -3,15 +3,17 @@ import Vapor
 
 enum CommandRegistrar {
     static func register(_ bot: Bot) async {
+        let commands = bot.features.flatMap(\.commands)
+        let devGuild = Environment.get("DEV_GUILD_ID")
         do {
-            let commands = bot.features.flatMap(\.commands)
-            if let guild = Environment.get("DEV_GUILD_ID") {
-                try await bot.client.bulkSetGuildApplicationCommands(guildId: GuildSnowflake(guild), payload: commands).guardSuccess()
-            } else {
-                let existing = try await bot.client.listApplicationCommands().decode()
-                try await bot.client.bulkSetApplicationCommands(payload: commands + existing.compactMap(entryPoint)).guardSuccess()
+            let existing = try await bot.client.listApplicationCommands().decode()
+            let global = devGuild == nil ? commands : []
+            try await bot.client.bulkSetApplicationCommands(payload: global + existing.compactMap(entryPoint)).guardSuccess()
+            for guild in try await bot.client.listOwnGuilds(limit: 200).decode() {
+                let scoped = guild.id.rawValue == devGuild ? commands : []
+                try await bot.client.bulkSetGuildApplicationCommands(guildId: guild.id, payload: scoped).guardSuccess()
             }
-            bot.logger.info("Registered \(commands.count) commands")
+            bot.logger.notice("Registered \(commands.count) commands")
         } catch {
             bot.logger.report(error: error)
         }

@@ -8,11 +8,11 @@ enum RemoveCommand {
         .init(name: "remove", description: "Membership removals", options: [
             .init(type: .subCommand, name: "configure", description: "Set member role and channel", options: [
                 .init(type: .role, name: "role", description: "Member role", required: true),
-                .init(type: .channel, name: "channel", description: "Announce channel", required: true, channel_types: channelTypes),
+                .init(type: .channel, name: "channel", description: "Announce channel", channel_types: channelTypes),
             ]),
             .init(type: .subCommand, name: "request", description: "Request a removal", options: [
                 .init(type: .user, name: "member", description: "Member", required: true),
-                .init(type: .channel, name: "vote_channel", description: "Vote channel", required: true, channel_types: channelTypes),
+                .init(type: .channel, name: "vote_channel", description: "Vote channel", required: false, channel_types: channelTypes),
             ]),
             .init(type: .subCommand, name: "second", description: "Back a request", options: [
                 .init(type: .user, name: "member", description: "Member", required: true),
@@ -29,7 +29,7 @@ enum RemoveCommand {
         switch data.path.first {
         case "configure":
             try ctx.require(.manageGuild)
-            try await service.configure(guildId: guildId, roleId: data.requireString("role"), channelId: data.requireString("channel"))
+            try await service.configure(guildId: guildId, roleId: data.requireString("role"), channelId: data.string("channel") ?? ctx.channelId().rawValue)
             try await ctx.reply("Saved.")
         case "request":
             try await RequestCommand.handle(ctx, data, service)

@@ -4,11 +4,10 @@ import Fluent
 enum AuditSetupCommand {
     static func run(_ ctx: InteractionContext, _ data: Interaction.ApplicationCommand) async throws {
         let guildId = try ctx.guildId().rawValue
-        let main = try data.requireString("main")
-        let noisy = try data.requireString("noisy")
-        guard main != noisy else { throw UserError("Pick two channels.") }
+        let main = try data.string("main") ?? ctx.channelId().rawValue
+        let noisy = data.string("noisy") ?? main
         try await ctx.deferReply()
-        for channel in [main, noisy] {
+        for channel in Set([main, noisy]) {
             do {
                 try await ctx.bot.send(ChannelSnowflake(channel), AuditLogViews.enabled(main: channel == main))
             } catch {
