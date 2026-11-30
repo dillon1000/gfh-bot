@@ -15,7 +15,9 @@ enum ViewCommands {
         let (service, poll) = try await load(ctx, data)
         let votes = try await service.votes(poll)
         let tally = Tally(choiceCount: poll.choices.count, ballots: votes.map(\.ballot))
-        try await ctx.reply(ResultsView.message(poll, tally, votes: votes, url: service.url(poll)))
+        try await ctx.deferReply()
+        let image = await service.chart(poll, tally, hidden: false)
+        try await ctx.reply(ResultsView.message(poll, tally, votes: votes, url: service.url(poll), chart: image), files: image.map { [$0.file] } ?? [])
     }
 
     static func export(_ ctx: InteractionContext, _ data: Interaction.ApplicationCommand) async throws {

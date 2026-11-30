@@ -55,6 +55,9 @@ struct MarketSettlement {
                 try await outcomes[index].save(on: tx)
             }
         }
+        if !plan.isRefund {
+            try await MarketPriceSnapshot.record(marketID, MarketBook(market: market, outcomes: outcomes), on: tx)
+        }
         let positions = try await MarketPosition.query(on: tx).filter(\.$marketID == marketID).filter(\.$settled == false).all()
         var wallets: [String: MarketWallet] = [:]
         var paid = 0.0

@@ -10,11 +10,6 @@ enum PollFormat {
         "\(Int(value.rounded()))%"
     }
 
-    static func bar(_ value: Double, width: Int = 10) -> String {
-        let filled = max(0, min(width, Int((value / 100 * Double(width)).rounded())))
-        return String(repeating: "▰", count: filled) + String(repeating: "▱", count: width - filled)
-    }
-
     static func roles(_ ids: [String]) -> String {
         ids.isEmpty ? "—" : ids.map { "<@&\($0)>" }.joined(separator: " ")
     }
@@ -23,14 +18,12 @@ enum PollFormat {
         text.count <= limit ? text : String(text.prefix(limit - 1)) + "…"
     }
 
-    static func choiceLines(_ choices: [PollChoice], _ tally: Tally, otherEnabled: Bool) -> String {
-        var lines = choices.enumerated().map { index, choice in
-            "\(choice.display)\n`\(bar(tally.share(index)))` \(tally.counts[index]) · \(percent(tally.share(index)))"
+    static func summary(_ poll: Poll, _ tally: Tally, hidden: Bool) -> String {
+        var parts = poll.choices.enumerated().map { index, choice in
+            hidden ? choice.display : "\(choice.display) **\(tally.counts[index])**"
         }
-        if otherEnabled {
-            lines.append("Other\n`\(bar(tally.otherShare))` \(tally.other) · \(percent(tally.otherShare))")
-        }
-        return lines.joined(separator: "\n")
+        if poll.allowOther { parts.append(hidden ? "Other" : "Other **\(tally.other)**") }
+        return parts.joined(separator: " · ")
     }
 
     static func rules(_ poll: Poll) -> String {

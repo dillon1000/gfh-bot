@@ -63,6 +63,7 @@ struct MarketTrading {
         try await position.save(on: tx)
         try await wallet.save(on: tx)
         try await market.save(on: tx)
+        try await MarketPriceSnapshot.record(marketID, MarketBook(market: market, outcomes: outcomes), volume: quote.cash, on: tx)
         try await MarketLedgerEntry(
             wallet: wallet,
             kind: request.action == .buy ? .buy : .sell,

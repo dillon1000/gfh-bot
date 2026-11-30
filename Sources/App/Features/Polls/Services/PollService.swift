@@ -14,7 +14,10 @@ struct PollService: Sendable {
         let poll = Poll(config: config, guildId: guildId, creatorId: creatorId, closesAt: closesAt)
         try await poll.save(on: db)
         do {
-            let message = try await bot.send(ChannelSnowflake(poll.channelId), PollView.message(poll, Tally(choiceCount: poll.choices.count, ballots: [])))
+            let tally = Tally(choiceCount: poll.choices.count, ballots: [])
+            let image = await chart(poll, tally, hidden: poll.hidesResults, now: now)
+            poll.chartedAt = now
+            let message = try await bot.send(ChannelSnowflake(poll.channelId), PollView.message(poll, tally, chart: image), files: image.map { [$0.file] } ?? [])
             poll.messageId = message.id.rawValue
             try await poll.save(on: db)
         } catch {
@@ -60,9 +63,19 @@ struct PollService: Sendable {
         Tally(choiceCount: poll.choices.count, ballots: try await votes(poll).map(\.ballot))
     }
 
-    func refresh(_ poll: Poll) async throws {
+    func refresh(_ poll: Poll, now: Date = Date()) async throws {
+        guard poll.messageId != nil else { return }
+        poll.chartedAt = now
+        poll.chartDirty = false
+        try await poll.save(on: db)
+        let tally = try await tally(poll)
+        try await refresh(poll, tally: tally, image: chart(poll, tally, hidden: poll.hidesResults, now: now))
+    }
+
+    func refresh(_ poll: Poll, tally: Tally, image: ChartImage?) async throws {
         guard let messageId = poll.messageId else { return }
-        try await bot.edit(ChannelSnowflake(poll.channelId), MessageSnowflake(messageId), PollView.message(poll, tally(poll)))
+        let message = PollView.message(poll, tally, chart: image)
+        try await bot.edit(ChannelSnowflake(poll.channelId), MessageSnowflake(messageId), message, files: image.map { [$0.file] } ?? [])
     }
 
     func url(_ poll: Poll) -> String? {
@@ -78,6 +91,8 @@ extension Poll {
     func canManage(userId: String, manager: Bool) -> Bool {
         manager || creatorId == userId
     }
+
+    var hidesResults: Bool { hideResults && isOpen }
 
     func canSeeResults(userId: String, manager: Bool) -> Bool {
         !(hideResults && isOpen) || canManage(userId: userId, manager: manager)

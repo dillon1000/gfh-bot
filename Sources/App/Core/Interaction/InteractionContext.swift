@@ -8,7 +8,7 @@ final class InteractionContext: Sendable {
 
     let bot: Bot
     let interaction: Interaction
-    private let state = NIOLockedValueBox(State.fresh)
+    let state = NIOLockedValueBox(State.fresh)
 
     init(bot: Bot, interaction: Interaction) {
         self.bot = bot

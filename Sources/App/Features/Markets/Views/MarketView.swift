@@ -5,11 +5,12 @@ enum MarketView {
     static let tradeAction = "t"
     static let buttonsPerRow = 5
 
-    static func render(_ market: Market, _ outcomes: [MarketOutcome]) -> UIMessage {
+    static func render(_ market: Market, _ outcomes: [MarketOutcome], chart: ChartImage? = nil) -> UIMessage {
         let book = MarketBook(market: market, outcomes: outcomes)
         var parts: [UIComponent] = [UI.text("## \(market.question)")]
         if let details = market.details { parts.append(UI.text(details)) }
         parts.append(UI.text(meta(market)))
+        if let chart { parts.append(chart.component) }
         parts.append(UI.separator())
         parts.append(UI.text(lines(book)))
         if !market.status.isSettled {

@@ -8,10 +8,14 @@ extension PollService {
         poll.status = .closed
         poll.closedAt = now
         poll.outcome = poll.rule.evaluate(tally)
+        poll.chartedAt = now
+        poll.chartDirty = false
         try await poll.save(on: db)
         try await clearReminders(poll)
-        try await refresh(poll)
-        try await bot.send(ChannelSnowflake(poll.channelId), PollView.closed(poll, tally, url: url(poll)))
+        let image = await chart(poll, tally, hidden: false, now: now)
+        let files = image.map { [$0.file] } ?? []
+        try await refresh(poll, tally: tally, image: image)
+        try await bot.send(ChannelSnowflake(poll.channelId), PollView.closed(poll, tally, url: url(poll), chart: image), files: files)
     }
 
     func cancel(_ poll: Poll) async throws {

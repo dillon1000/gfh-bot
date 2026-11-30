@@ -2,17 +2,16 @@ import DiscordBM
 import Foundation
 
 enum PollView {
-    static func message(_ poll: Poll, _ tally: Tally) -> UIMessage {
+    static func message(_ poll: Poll, _ tally: Tally, chart: ChartImage? = nil) -> UIMessage {
         var children: [UIComponent] = [UI.text("## \(poll.question)")]
         if let details = poll.details { children.append(UI.text(details)) }
-        children.append(UI.separator())
+        if let chart { children.append(chart.component) }
         if poll.mode == .freeform {
             children.append(UI.text("\(tally.voters) answers"))
-        } else if poll.hideResults, poll.isOpen {
-            children.append(UI.text(poll.choices.map(\.display).joined(separator: "\n") + (poll.allowOther ? "\nOther" : "")))
-            children.append(UI.text("-# Results hidden until close."))
+        } else if poll.hidesResults {
+            children.append(UI.text("\(PollFormat.summary(poll, tally, hidden: true))\n-# Results hidden until close."))
         } else {
-            children.append(UI.text(PollFormat.choiceLines(poll.choices, tally, otherEnabled: poll.allowOther)))
+            children.append(UI.text(PollFormat.summary(poll, tally, hidden: false)))
         }
         children.append(UI.separator())
         children.append(UI.text("-# \(PollFormat.rules(poll))\n-# \(status(poll, tally))"))
@@ -44,10 +43,11 @@ enum PollView {
         }
     }
 
-    static func closed(_ poll: Poll, _ tally: Tally, url: String?) -> UIMessage {
+    static func closed(_ poll: Poll, _ tally: Tally, url: String?, chart: ChartImage? = nil) -> UIMessage {
         var children: [UIComponent] = [UI.text("### Closed: \(poll.question)")]
+        if let chart { children.append(chart.component) }
         if poll.mode != .freeform {
-            children.append(UI.text(PollFormat.choiceLines(poll.choices, tally, otherEnabled: poll.allowOther)))
+            children.append(UI.text(PollFormat.summary(poll, tally, hidden: false)))
         }
         children.append(UI.text("-# \(status(poll, tally))"))
         if let url { children.append(UI.row([UI.link("View", url)])) }

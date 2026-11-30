@@ -1,10 +1,11 @@
 import Foundation
 
 enum ResultsView {
-    static func message(_ poll: Poll, _ tally: Tally, votes: [PollVote], url: String?) -> UIMessage {
+    static func message(_ poll: Poll, _ tally: Tally, votes: [PollVote], url: String?, chart: ChartImage? = nil) -> UIMessage {
         var children: [UIComponent] = [UI.text("## \(poll.question)")]
+        if let chart { children.append(chart.component) }
         if poll.mode != .freeform {
-            children.append(UI.text(PollFormat.choiceLines(poll.choices, tally, otherEnabled: poll.allowOther)))
+            children.append(UI.text(PollFormat.summary(poll, tally, hidden: false)))
         }
         let written = votes.compactMap { vote -> String? in
             guard let answer = vote.text ?? vote.other else { return nil }

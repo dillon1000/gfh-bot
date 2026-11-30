@@ -24,10 +24,13 @@ struct MarketForum {
         }
     }
 
-    func post(_ market: Market, _ outcomes: [MarketOutcome], forum: String, tags: [ForumTagSnowflake]) async throws -> (thread: String, message: String) {
+    func post(_ market: Market, _ outcomes: [MarketOutcome], forum: String, tags: [ForumTagSnowflake], chart: ChartImage?) async throws -> (thread: String, message: String) {
+        let files = chart.map { [$0.file] } ?? []
         let message = Payloads.CreateThreadInForumChannel.ForumMessage(
             allowed_mentions: Payloads.AllowedMentions(parse: []),
-            components: MarketView.render(market, outcomes),
+            components: MarketView.render(market, outcomes, chart: chart),
+            files: files,
+            attachments: Bot.attachments(files),
             flags: [.isComponentsV2]
         )
         let response = try await bot.client.startThreadInForumOrMediaChannel(

@@ -29,6 +29,8 @@ final class Poll: Model, @unchecked Sendable {
     @OptionalField(key: "outcome") var outcome: Outcome?
     @Field(key: "closes_at") var closesAt: Date
     @OptionalField(key: "closed_at") var closedAt: Date?
+    @OptionalField(key: "chart_dirty") var chartDirty: Bool?
+    @OptionalField(key: "charted_at") var chartedAt: Date?
     @Timestamp(key: "created_at", on: .create) var createdAt: Date?
 
     init() {}

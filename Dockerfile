@@ -7,7 +7,7 @@ RUN swift build -c release --product Run --static-swift-stdlib
 RUN mkdir /staging && cp "$(swift build -c release --show-bin-path)/Run" /staging/
 
 FROM ubuntu:noble
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates tzdata libcurl4 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates tzdata libcurl4 librsvg2-bin fonts-inter fonts-dejavu-core fontconfig && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /staging /app
 ENV PORT=8080

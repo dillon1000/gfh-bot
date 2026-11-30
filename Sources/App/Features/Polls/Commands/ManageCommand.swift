@@ -26,8 +26,8 @@ enum ManageCommand {
             try await ctx.reply("Extended to \(PollFormat.time(target, "f")).")
         case "duplicate":
             var config = poll.config
-            config.channel = poll.channelId
-            try await WizardActions.open(ctx, draft: PollDraft(config: config, page: .post))
+            PollWizardFlow.apply(config.mode, to: &config)
+            try await PollWizardActions.open(ctx, draft: PollDraft(config: config, step: .question, typed: true))
         default:
             return
         }

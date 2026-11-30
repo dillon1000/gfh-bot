@@ -12,6 +12,7 @@ extension PollService {
                 bot.logger.report(error: error)
             }
         }
+        try await redrawDirty(now: now)
         let reminders = try await PollReminder.query(on: db).filter(\.$sent == false).filter(\.$fireAt <= now).with(\.$poll).all()
         for reminder in reminders {
             reminder.sent = true

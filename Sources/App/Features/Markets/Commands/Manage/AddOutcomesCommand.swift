@@ -20,6 +20,7 @@ enum AddOutcomesCommand {
                 }
                 market.dirty = true
                 try await market.save(on: tx)
+                try await MarketPriceSnapshot.record(marketID, book, on: tx)
                 return labels.count
             }
         }

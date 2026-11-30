@@ -9,6 +9,7 @@ enum MarketMigrations {
             CreateMarketOutcomes(),
             CreateMarketPositions(),
             CreateMarketLedger(),
+            CreateMarketPriceSnapshots(),
         ]
     }
 }

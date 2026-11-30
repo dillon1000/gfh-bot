@@ -31,12 +31,14 @@ enum CreateMarketCommand {
         try await ctx.db.transaction { tx in
             try await market.create(on: tx)
             for outcome in outcomes { try await outcome.create(on: tx) }
+            try await MarketPriceSnapshot.record(marketID, MarketBook(market: market, outcomes: outcomes), on: tx)
         }
 
         let poster = MarketForum(bot: ctx.bot)
         do {
             let tagIDs = await poster.tags(forum: forum, names: tags)
-            let post = try await poster.post(market, outcomes, forum: forum, tags: tagIDs)
+            let chart = await MarketChartLoader(bot: ctx.bot).image(market, outcomes)
+            let post = try await poster.post(market, outcomes, forum: forum, tags: tagIDs, chart: chart)
             market.threadID = post.thread
             market.messageID = post.message
             market.renderedAt = Date()

@@ -50,7 +50,7 @@ enum VoteHandler {
         try await service.vote(poll, userId: ctx.userId.rawValue, roles: ctx.roles.map(\.rawValue), ballot: ballot)
         try await ctx.reply("Voted.")
         do {
-            try await service.refresh(poll)
+            try await service.touch(poll)
         } catch {
             ctx.bot.logger.report(error: error)
         }
