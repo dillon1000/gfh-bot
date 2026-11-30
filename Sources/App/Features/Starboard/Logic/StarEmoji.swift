@@ -5,7 +5,7 @@ struct StarEmoji: Sendable, Equatable {
     let display: String
 
     init(key: String, display: String) {
-        self.key = key
+        self.key = String(key.unicodeScalars.filter { $0.value != 0xFE0F })
         self.display = display
     }
 

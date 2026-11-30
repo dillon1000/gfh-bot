@@ -7,8 +7,8 @@ enum StarboardCommand {
             description: "Starboard",
             options: [
                 .init(type: .subCommand, name: "setup", description: "Configure", options: [
+                    .init(type: .channel, name: "channel", description: "Board channel", required: true, channel_types: [.guildText, .guildAnnouncement]),
                     .init(type: .integer, name: "threshold", description: "Reactions needed", required: true, min_value: .int(1), max_value: .int(100)),
-                    .init(type: .channel, name: "channel", description: "Board channel", channel_types: [.guildText, .guildAnnouncement]),
                     .init(type: .string, name: "emojis", description: "Up to 5 emojis, or any", max_length: 200),
                 ]),
                 .init(type: .subCommand, name: "status", description: "Show config"),

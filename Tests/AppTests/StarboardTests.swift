@@ -5,8 +5,12 @@ import Testing
 @Suite struct StarboardTests {
     @Test func parsesUnicodeAndCustomEmojis() throws {
         let list = try EmojiList.parse("⭐ 🔥,<:pog:123> <a:dance:456>❤️")
-        #expect(list.map(\.key) == ["⭐", "🔥", "123", "456", "❤️"])
+        #expect(list.map(\.key) == ["⭐", "🔥", "123", "456", "❤"])
         #expect(list[2].display == "<:pog:123>")
+    }
+
+    @Test func variationSelectorDoesNotSplitKeys() {
+        #expect(StarEmoji(text: "❤️")?.key == StarEmoji(text: "❤")?.key)
     }
 
     @Test func parsesTextStyleEmoji() throws {

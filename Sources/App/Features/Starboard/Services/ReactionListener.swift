@@ -30,6 +30,11 @@ struct ReactionListener: Sendable {
         guard config.rules.watches(channel: channel), config.rules.tracks(emoji: emoji.key),
               let author = try await author(of: reaction),
               StarRules.counts(reactor: user, author: author, isBot: reaction.member?.user?.bot == true) else { return }
+        do {
+            try await StarBackfill(bot: bot).run(reaction, guild: guild, emoji: emoji, author: author)
+        } catch {
+            bot.logger.warning("Starboard backfill failed: \(String(reflecting: error))")
+        }
         let exists = try await StarReaction.query(on: bot.db)
             .filter(\.$messageId == message)
             .filter(\.$emoji == emoji.key)
