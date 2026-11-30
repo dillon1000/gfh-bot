@@ -19,6 +19,7 @@ enum PollView {
             children.append(UI.text("-# Voters: \(PollFormat.roles(poll.allowedRoles))"))
         }
         if poll.isOpen { children += PollVoteControls.controls(poll) }
+        if let id = poll.id?.uuidString { children.append(UI.row([UI.button("Results", CustomID("poll", "r", [id]))])) }
         return [UI.container(children, accent: accent(poll))]
     }
 

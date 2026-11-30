@@ -29,6 +29,6 @@ enum EmojiList {
 
     static func isEmoji(_ character: Character) -> Bool {
         guard let scalar = character.unicodeScalars.first else { return false }
-        return scalar.properties.isEmojiPresentation || (scalar.properties.isEmoji && character.unicodeScalars.count > 1)
+        return scalar.properties.isEmojiPresentation || (scalar.properties.isEmoji && (scalar.value > 0x238C || character.unicodeScalars.count > 1))
     }
 }

@@ -7,7 +7,7 @@ enum StarSetupCommand {
         let guild = try ctx.guildId().rawValue
         let channel = try data.string("channel") ?? ctx.channelId().rawValue
         guard let threshold = data.int("threshold"), (1...100).contains(threshold) else { throw UserError("Bad threshold.") }
-        let emojis = try EmojiList.parse(data.string("emojis") ?? "⭐").map(\.display)
+        let emojis = try EmojiList.parse(data.string("emojis") ?? "any").map(\.display)
         let config = try await StarConfig.find(guild: guild, on: ctx.db)
             ?? StarConfig(guildId: guild, channelId: channel, threshold: threshold, emojis: emojis)
         config.channelId = channel

@@ -30,6 +30,7 @@ struct PollsFeature: Feature {
     func component(_ ctx: InteractionContext, _ id: CustomID, _ data: Interaction.MessageComponent) async throws {
         switch id.action {
         case "w": try await PollWizardActions.handle(ctx, id, data)
+        case "r": try await PollVotersHandler.show(ctx, id)
         default: try await VoteHandler.component(ctx, id, data)
         }
     }

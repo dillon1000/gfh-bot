@@ -9,6 +9,10 @@ import Testing
         #expect(list[2].display == "<:pog:123>")
     }
 
+    @Test func parsesTextStyleEmoji() throws {
+        #expect(try EmojiList.parse("❤ ☺").map(\.key) == ["❤", "☺"])
+    }
+
     @Test func parsesAny() throws {
         #expect(try EmojiList.parse(" ANY ").isEmpty)
     }
