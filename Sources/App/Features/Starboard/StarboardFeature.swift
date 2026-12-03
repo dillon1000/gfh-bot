@@ -6,7 +6,7 @@ struct StarboardFeature: Feature {
 
     var commands: [Payloads.ApplicationCommandCreate] { [StarboardCommand.payload] }
 
-    var migrations: [any Migration] { [CreateStarConfig(), CreateStarReaction(), CreateStarPost()] }
+    var migrations: [any Migration] { [CreateStarConfig(), CreateStarReaction(), CreateStarPost(), AddStarPostPreview()] }
 
     func command(_ ctx: InteractionContext, _ data: Interaction.ApplicationCommand) async throws {
         switch data.path.first {

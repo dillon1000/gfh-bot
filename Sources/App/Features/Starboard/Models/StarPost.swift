@@ -19,6 +19,10 @@ final class StarPost: Model, @unchecked Sendable {
     @Field(key: "deleted") var deleted: Bool
     @Field(key: "dirty") var dirty: Bool
     @Field(key: "attempts") var attempts: Int
+    @OptionalField(key: "preview_link") var previewLink: String?
+    @OptionalField(key: "preview") var preview: LinkPreview?
+    @OptionalField(key: "preview_png") var previewPNG: Data?
+    @OptionalField(key: "embed_preview") var embedPreview: LinkPreview?
     @Timestamp(key: "created_at", on: .create) var createdAt: Date?
 
     init() {}

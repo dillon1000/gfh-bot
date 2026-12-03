@@ -27,6 +27,7 @@ struct MessageListener: Sendable {
             if message.attachments != nil || message.embeds != nil {
                 post.imageURL = MediaPick.image(attachments: message.attachments, embeds: message.embeds)
             }
+            if let embeds = message.embeds { post.embedPreview = PreviewEmbed.from(embeds) }
             post.dirty = true
             try await post.save(on: bot.db)
             await StarPublisher(bot: bot).flushSafely(post, threshold: config.threshold)

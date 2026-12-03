@@ -6,8 +6,8 @@ struct StarLock: Sendable {
 
     func run(_ message: String, _ body: () async throws -> Void) async throws {
         let key = RedisKey("lock:star:\(message)")
-        for _ in 0..<50 {
-            let result = try? await bot.redis.set(key, to: "1", onCondition: .keyDoesNotExist, expiration: .seconds(10)).get()
+        for _ in 0..<700 {
+            let result = try? await bot.redis.set(key, to: "1", onCondition: .keyDoesNotExist, expiration: .seconds(60)).get()
             guard result == .ok else {
                 try await Task.sleep(for: .milliseconds(100))
                 continue

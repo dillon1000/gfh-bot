@@ -40,16 +40,17 @@ struct StarPublisher: Sendable {
 
     private func publish(_ post: StarPost) async throws {
         let channel = ChannelSnowflake(post.boardChannelId)
+        await StarPreviews(bot: bot).refresh(post)
         let card = StarCard.render(post, jump: bot.jumpURL(guild: post.guildId, channel: post.channelId, message: post.messageId))
         if let id = post.boardMessageId {
             do {
-                try await bot.edit(channel, MessageSnowflake(id), card)
+                try await bot.edit(channel, MessageSnowflake(id), card.message, files: card.files)
             } catch let DiscordHTTPError.badStatusCode(response) where response.status.code == 404 {
                 post.boardMessageId = nil
             }
         }
         if post.boardMessageId == nil {
-            post.boardMessageId = try await bot.send(channel, card).id.rawValue
+            post.boardMessageId = try await bot.send(channel, card.message, files: card.files).id.rawValue
         }
         post.dirty = false
         post.attempts = 0

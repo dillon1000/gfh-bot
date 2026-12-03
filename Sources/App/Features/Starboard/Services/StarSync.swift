@@ -38,6 +38,7 @@ struct StarSync: Sendable {
         post.content = source.content
         post.avatarURL = MediaPick.avatar(author)
         post.imageURL = MediaPick.image(attachments: source.attachments, embeds: source.embeds)
+        post.embedPreview = PreviewEmbed.from(source.embeds)
         return post
     }
 }
