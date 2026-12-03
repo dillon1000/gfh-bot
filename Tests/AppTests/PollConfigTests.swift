@@ -73,7 +73,8 @@ import Testing
 
     @Test func showsCreator() {
         let poll = Poll(config: valid(), guildId: "g", creatorId: "123", closesAt: .distantFuture)
-        #expect(PollView.status(poll, Tally(choiceCount: 2, ballots: [])).hasPrefix("By <@123> · 0 voters"))
+        #expect(PollFormat.byline(poll).hasPrefix("By <@123> · "))
+        #expect(PollFormat.status(poll, Tally(choiceCount: 2, ballots: [])).hasPrefix("0 voters · Closes"))
         poll.creatorId = "removals"
         #expect(PollFormat.creator(poll) == nil)
     }
