@@ -24,7 +24,7 @@ enum PollView {
     }
 
     static func status(_ poll: Poll, _ tally: Tally) -> String {
-        let votes = "\(tally.voters) \(tally.voters == 1 ? "voter" : "voters")"
+        let votes = [PollFormat.creator(poll), "\(tally.voters) \(tally.voters == 1 ? "voter" : "voters")"].compactMap { $0 }.joined(separator: " · ")
         switch poll.status {
         case .open: return "\(votes) · Closes \(PollFormat.time(poll.closesAt))"
         case .cancelled: return "\(votes) · Cancelled"

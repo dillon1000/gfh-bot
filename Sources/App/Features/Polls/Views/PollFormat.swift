@@ -26,6 +26,11 @@ enum PollFormat {
         return parts.joined(separator: " · ")
     }
 
+    static func creator(_ poll: Poll) -> String? {
+        guard !poll.creatorId.isEmpty, poll.creatorId.allSatisfy(\.isNumber) else { return nil }
+        return "By <@\(poll.creatorId)>"
+    }
+
     static func rules(_ poll: Poll) -> String {
         var parts = [poll.mode.label]
         if poll.anonymous { parts.append("Anonymous") }

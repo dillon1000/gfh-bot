@@ -71,6 +71,13 @@ import Testing
         #expect(throws: UserError.self) { try PollService.normalize(Ballot(choices: [], text: "  "), for: poll) }
     }
 
+    @Test func showsCreator() {
+        let poll = Poll(config: valid(), guildId: "g", creatorId: "123", closesAt: .distantFuture)
+        #expect(PollView.status(poll, Tally(choiceCount: 2, ballots: [])).hasPrefix("By <@123> · 0 voters"))
+        poll.creatorId = "removals"
+        #expect(PollFormat.creator(poll) == nil)
+    }
+
     @Test func voteControls() {
         let poll = Poll(config: valid(), guildId: "g", creatorId: "c", closesAt: .distantFuture)
         poll.id = .init()
